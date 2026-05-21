@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TalentFlow ATS</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0d14;
+    --surface: #111520;
+    --surface2: #161b2e;
+    --border: #1e2540;
+    --accent: #4f8ef7;
+    --accent2: #7c3aed;
+    --success: #10d97e;
+    --danger: #f74f6a;
+    --warning: #f7a44f;
+    --text: #e8eaf2;
+    --muted: #6b7599;
+    --card: #13182a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Ambient background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; left: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(79,142,247,0.06) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -200px; right: -200px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(124,58,237,0.06) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    z-index: 100;
+    padding: 0 0 24px;
+  }
+
+  .logo {
+    padding: 28px 24px 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .logo-mark {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .logo-sub {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .nav-section {
+    padding: 8px 12px;
+    flex: 1;
+  }
+  .nav-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 8px 12px 6px;
+    margin-bottom: 2px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 500;
+    margin-bottom: 1px;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: rgba(79,142,247,0.12); color: var(--accent); }
+  .nav-item svg { opacity: 0.7; flex-shrink: 0; }
+  .nav-item.active svg { opacity: 1; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 20px;
+    min-width: 18px;
+    text-align: center;
+  }
+
+  /* Main content */
+  .main {
+    margin-left: 240px;
+    padding: 32px 36px;
+    min-height: 100vh;
+    position: relative; z-index: 1;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Header */
+  .page-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 32px;
+  }
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .page-sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500;
+    cursor: pointer; border: none; transition: all 0.15s;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(79,142,247,0.3);
+  }
+  .btn-primary:hover { background: #6ba3f9; transform: translateY(-1px); }
+  .btn-ghost {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger {
+    background: rgba(247,79,106,0.15);
+    color: var(--danger);
+    border: 1px solid rgba(247,79,106,0.3);
+  }
+  .btn-danger:hover { background: rgba(247,79,106,0.25); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  /* Stats row */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: border-color 0.15s;
+  }
+  .stat-card:hover { border-color: rgba(79,142,247,0.3); }
+  .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .stat-value { font-family: 'Syne', sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -1px; }
+  .stat-delta { font-size: 12px; color: var(--success); margin-top: 4px; }
+  .stat-delta.neg { color: var(--danger); }
+
+  /* Table */
+  .table-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .table-toolbar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .search-wrap {
+    position: relative; flex: 1; max-width: 300px;
+  }
+  .search-wrap svg {
+    position: absolute; left: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+  }
+  .search-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px 9px 36px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--muted); }
+
+  .filter-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  thead th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr {
+    border-bottom: 1px solid rgba(30,37,64,0.6);
+    transition: background 0.12s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(79,142,247,0.04); }
+  tbody td {
+    padding: 14px 16px;
+    font-size: 13.5px;
+    vertical-align: middle;
+  }
+
+  .candidate-cell {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .candidate-name { font-weight: 500; }
+  .candidate-email { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px; font-weight: 500;
+  }
+  .badge-new { background: rgba(79,142,247,0.12); color: var(--accent); }
+  .badge-screening { background: rgba(247,164,79,0.12); color: var(--warning); }
+  .badge-interview { background: rgba(124,58,237,0.12); color: #a78bfa; }
+  .badge-offer { background: rgba(16,217,126,0.12); color: var(--success); }
+  .badge-rejected { background: rgba(247,79,106,0.12); color: var(--danger); }
+
+  .mobile-cell {
+    font-family: 'DM Mono', monospace, 'DM Sans', sans-serif;
+    font-size: 13px;
+  }
+  .duplicate-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(247,79,106,0.12);
+    color: var(--danger);
+    border: 1px solid rgba(247,79,106,0.25);
+    border-radius: 4px;
+    font-size: 10px; font-weight: 600;
+    padding: 2px 6px;
+    margin-left: 6px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    animation: pulse-badge 2s infinite;
+  }
+  @keyframes pulse-badge {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.65; }
+  }
+
+  .action-btns { display: flex; gap: 6px; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    display: none; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%; max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 32px 64px rgba(0,0,0,0.5);
+  }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 28px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 700;
+  }
+  .modal-close {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.15s;
+    background: var(--surface2);
+    border: none;
+  }
+  .modal-close:hover { color: var(--text); background: var(--border); }
+
+  .modal-body { padding: 24px 28px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .form-group { display: flex; flex-direction: column; gap: 7px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  input, select, textarea {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,142,247,0.1); }
+  textarea { resize: vertical; min-height: 80px; }
+  input.error { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(247,79,106,0.1); }
+  input.success { border-color: var(--success); }
+
+  .field-msg {
+    font-size: 12px;
+    margin-top: 3px;
+    display: flex; align-items: center; gap: 5px;
+    min-height: 16px;
+  }
+  .field-msg.error-msg { color: var(--danger); }
+  .field-msg.success-msg { color: var(--success); }
+  .field-msg.warning-msg { color: var(--warning); }
+
+  .modal-footer {
+    padding: 18px 28px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 10px; justify-content: flex-end;
+  }
+
+  /* Duplicate Warning Banner */
+  .dup-warning {
+    background: rgba(247,79,106,0.08);
+    border: 1px solid rgba(247,79,106,0.3);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    display: none;
+  }
+  .dup-warning.show { display: block; animation: fadeIn 0.25s ease; }
+  .dup-warning-title {
+    font-weight: 600; color: var(--danger);
+    font-size: 13px;
+    display: flex; align-items: center; gap: 7px;
+    margin-bottom: 8px;
+  }
+  .dup-warning-list { list-style: none; }
+  .dup-warning-list li {
+    font-size: 13px; color: var(--text);
+    padding: 4px 0;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .dup-warning-list li::before {
+    content: '→';
+    color: var(--danger);
+    font-size: 12px;
+  }
+
+  /* Toast */
+  .toast-container {
+    position: fixed; bottom: 28px; right: 28px;
+    z-index: 9999;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .toast {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13.5px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    display: flex; align-items: center; gap: 12px;
+    min-width: 280px;
+    animation: slideUp 0.3s ease;
+    border-left: 3px solid var(--accent);
+  }
+  .toast.toast-success { border-left-color: var(--success); }
+  .toast.toast-error { border-left-color: var(--danger); }
+  .toast.toast-warning { border-left-color: var(--warning); }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty-state svg { margin: 0 auto 16px; opacity: 0.3; }
+  .empty-state p { font-size: 14px; }
+
+  /* Duplicate highlight row */
+  .dup-row { background: rgba(247,79,106,0.04) !important; }
+  .dup-row:hover { background: rgba(247,79,106,0.08) !important; }
+
+  /* Pipeline bars */
+  .pipeline-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+    margin-bottom: 28px;
+  }
+  .pipeline-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .pipeline-count {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px; font-weight: 700;
+  }
+  .pipeline-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .pipeline-bar {
+    height: 3px; border-radius: 2px; margin-top: 10px;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .sidebar { width: 60px; }
+    .logo-mark, .logo-sub, .nav-item span, .nav-label, .nav-badge { display: none; }
+    .nav-item { justify-content: center; padding: 12px; }
+    .main { margin-left: 60px; padding: 24px 20px; }
+    .stats-row { grid-template-columns: repeat(2,1fr); }
+    .form-grid { grid-template-columns: 1fr; }
+    .pipeline-grid { grid-template-columns: repeat(3,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">TalentFlow</div>
+    <div class="logo-sub">ATS Platform</div>
+  </div>
+  <nav class="nav-section">
+    <div class="nav-label">Main</div>
+    <div class="nav-item active" onclick="navigate('dashboard')">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Dashboard</span>
+    </div>
+    <div class="nav-item" onclick="navigate('candidates')">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Candidates</span>
+      <span class="nav-badge" id="nav-count">0</span>
+    </div>
+    <div class="nav-item" onclick="navigate('jobs')">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+      <span>Job Postings</span>
+    </div>
+    <div class="nav-label" style="margin-top:12px;">Reports</div>
+    <div class="nav-item" onclick="navigate('duplicates')">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+      <span>Duplicates</span>
+      <span class="nav-badge" id="dup-nav-count" style="background:var(--danger); display:none;">0</span>
+    </div>
+  </nav>
+</aside>
+
+<!-- Main Content -->
+<main class="main">
+
+  <!-- Dashboard Page -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-sub">Welcome back — here's your hiring overview</p>
+      </div>
+      <button class="btn btn-primary" onclick="openAddModal()">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Candidate
+      </button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Total Candidates</div>
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-delta">↑ All time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active Pipeline</div>
+        <div class="stat-value" id="stat-active">0</div>
+        <div class="stat-delta">In progress</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Offers Extended</div>
+        <div class="stat-value" id="stat-offers">0</div>
+        <div class="stat-delta" style="color:var(--success)">↑ This month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Duplicates Found</div>
+        <div class="stat-value" id="stat-dups" style="color:var(--danger)">0</div>
+        <div class="stat-delta neg" id="stat-dups-note">Needs review</div>
+      </div>
+    </div>
+
+    <div class="pipeline-grid">
+      <div class="pipeline-card">
+        <div class="pipeline-count" id="p-new">0</div>
+        <div class="pipeline-label">New</div>
+        <div class="pipeline-bar" style="background:var(--accent)"></div>
+      </div>
+      <div class="pipeline-card">
+        <div class="pipeline-count" id="p-screening">0</div>
+        <div class="pipeline-label">Screening</div>
+        <div class="pipeline-bar" style="background:var(--warning)"></div>
+      </div>
+      <div class="pipeline-card">
+        <div class="pipeline-count" id="p-interview">0</div>
+        <div class="pipeline-label">Interview</div>
+        <div class="pipeline-bar" style="background:#a78bfa"></div>
+      </div>
+      <div class="pipeline-card">
+        <div class="pipeline-count" id="p-offer">0</div>
+        <div class="pipeline-label">Offer</div>
+        <div class="pipeline-bar" style="background:var(--success)"></div>
+      </div>
+      <div class="pipeline-card">
+        <div class="pipeline-count" id="p-rejected">0</div>
+        <div class="pipeline-label">Rejected</div>
+        <div class="pipeline-bar" style="background:var(--danger)"></div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-toolbar">
+        <span style="font-family:'Syne',sans-serif;font-size:15px;font-weight:600;">Recent Candidates</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Mobile</th>
+            <th>Position</th>
+            <th>Status</th>
+            <th>Applied</th>
+          </tr>
+        </thead>
+        <tbody id="dashboard-table-body">
+          <tr><td colspan="5"><div class="empty-state"><p>No candidates yet. Add your first candidate!</p></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Candidates Page -->
+  <div class="page" id="page-candidates">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Candidates</h1>
+        <p class="page-sub" id="candidates-sub">All candidates in your pipeline</p>
+      </div>
+      <button class="btn btn-primary" onclick="openAddModal()">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Candidate
+      </button>
+    </div>
+
+    <div class="table-card">
+      <div class="table-toolbar">
+        <div class="search-wrap">
+          <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" class="search-input" placeholder="Search name, email, mobile…" id="search-input" oninput="renderCandidates()">
+        </div>
+        <select class="filter-select" id="status-filter" onchange="renderCandidates()">
+          <option value="">All Status</option>
+          <option value="New">New</option>
+          <option value="Screening">Screening</option>
+          <option value="Interview">Interview</option>
+          <option value="Offer">Offer</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+        <select class="filter-select" id="dup-filter" onchange="renderCandidates()">
+          <option value="">All Records</option>
+          <option value="dup">Duplicates Only</option>
+        </select>
+        <span style="margin-left:auto;font-size:13px;color:var(--muted);" id="result-count"></span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Mobile</th>
+            <th>Position</th>
+            <th>Experience</th>
+            <th>Status</th>
+            <th>Applied</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="candidates-table-body">
+          <tr><td colspan="7"><div class="empty-state"><p>No candidates yet.</p></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Duplicates Page -->
+  <div class="page" id="page-duplicates">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Duplicate Detection</h1>
+        <p class="page-sub">Candidates with duplicate mobile numbers</p>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="table-toolbar">
+        <span style="font-family:'Syne',sans-serif;font-size:15px;font-weight:600;">Duplicate Mobile Numbers</span>
+        <span style="margin-left:auto;font-size:13px;color:var(--muted);" id="dup-count-label"></span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Mobile</th>
+            <th>Position</th>
+            <th>Status</th>
+            <th>Applied</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="duplicates-table-body">
+          <tr><td colspan="6"><div class="empty-state">
+            <svg width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+            <p>No duplicates found. Great job keeping your data clean!</p>
+          </div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Jobs Page -->
+  <div class="page" id="page-jobs">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Job Postings</h1>
+        <p class="page-sub">Active job requisitions</p>
+      </div>
+      <button class="btn btn-primary">+ New Job</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;">
+      <div class="stat-card" style="padding:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+          <div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;">Senior Frontend Engineer</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px;">Engineering · Bangalore</div>
+          </div>
+          <span class="badge badge-new">Active</span>
+        </div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:14px;">5+ years React, TypeScript</div>
+        <div style="display:flex;gap:16px;font-size:12px;color:var(--muted);">
+          <span>👤 12 applicants</span>
+          <span>📅 Posted 5d ago</span>
+        </div>
+      </div>
+      <div class="stat-card" style="padding:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+          <div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;">Product Manager</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px;">Product · Remote</div>
+          </div>
+          <span class="badge badge-new">Active</span>
+        </div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:14px;">3+ years B2B SaaS PM experience</div>
+        <div style="display:flex;gap:16px;font-size:12px;color:var(--muted);">
+          <span>👤 8 applicants</span>
+          <span>📅 Posted 2d ago</span>
+        </div>
+      </div>
+      <div class="stat-card" style="padding:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+          <div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;">DevOps Engineer</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px;">Infrastructure · Hybrid</div>
+          </div>
+          <span class="badge badge-screening">Paused</span>
+        </div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:14px;">AWS, Kubernetes, CI/CD expert</div>
+        <div style="display:flex;gap:16px;font-size:12px;color:var(--muted);">
+          <span>👤 4 applicants</span>
+          <span>📅 Posted 12d ago</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Add/Edit Candidate Modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">Add New Candidate</span>
+      <button class="modal-close" onclick="closeModal()">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <!-- Duplicate warning -->
+      <div class="dup-warning" id="dup-warning">
+        <div class="dup-warning-title">
+          <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+          Duplicate Mobile Number Detected
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">This mobile number already exists for:</p>
+        <ul class="dup-warning-list" id="dup-warning-list"></ul>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>First Name *</label>
+          <input type="text" id="f-fname" placeholder="Arjun" oninput="validateField('fname')">
+          <div class="field-msg" id="msg-fname"></div>
+        </div>
+        <div class="form-group">
+          <label>Last Name *</label>
+          <input type="text" id="f-lname" placeholder="Sharma" oninput="validateField('lname')">
+          <div class="field-msg" id="msg-lname"></div>
+        </div>
+        <div class="form-group full">
+          <label>Email Address *</label>
+          <input type="email" id="f-email" placeholder="arjun@example.com" oninput="validateField('email')">
+          <div class="field-msg" id="msg-email"></div>
+        </div>
+        <div class="form-group">
+          <label>Mobile Number *</label>
+          <input type="tel" id="f-mobile" placeholder="+91 98765 43210" oninput="checkDuplicate()" maxlength="15">
+          <div class="field-msg" id="msg-mobile"></div>
+        </div>
+        <div class="form-group">
+          <label>Experience (Years)</label>
+          <input type="number" id="f-exp" placeholder="3" min="0" max="50">
+          <div class="field-msg" id="msg-exp"></div>
+        </div>
+        <div class="form-group full">
+          <label>Position Applied For *</label>
+          <input type="text" id="f-position" placeholder="Senior Frontend Engineer" oninput="validateField('position')">
+          <div class="field-msg" id="msg-position"></div>
+        </div>
+        <div class="form-group">
+          <label>Department</label>
+          <select id="f-dept">
+            <option value="">Select department</option>
+            <option>Engineering</option>
+            <option>Product</option>
+            <option>Design</option>
+            <option>Marketing</option>
+            <option>Sales</option>
+            <option>HR</option>
+            <option>Finance</option>
+            <option>Operations</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="f-status">
+            <option value="New">New</option>
+            <option value="Screening">Screening</option>
+            <option value="Interview">Interview</option>
+            <option value="Offer">Offer</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Notes</label>
+          <textarea id="f-notes" placeholder="Any additional notes about this candidate…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="save-btn" onclick="saveCandidate()">
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Save Candidate
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ─── State ───────────────────────────────────────────────────────────────────
+let candidates = JSON.parse(localStorage.getItem('ats_candidates') || '[]');
+let editingId = null;
+let duplicatePhones = new Set();
+
+// ─── Seed data if empty ───────────────────────────────────────────────────────
+if (candidates.length === 0) {
+  candidates = [
+    { id: uid(), fname:'Priya', lname:'Nair', email:'priya.nair@gmail.com', mobile:'9876543210', position:'Senior Frontend Engineer', dept:'Engineering', exp:'5', status:'Interview', notes:'Strong React skills', date:'2025-03-10' },
+    { id: uid(), fname:'Rahul', lname:'Verma', email:'rahul.v@outlook.com', mobile:'8765432109', position:'Product Manager', dept:'Product', exp:'4', status:'Screening', notes:'', date:'2025-03-12' },
+    { id: uid(), fname:'Sneha', lname:'Kapoor', email:'sneha.k@yahoo.com', mobile:'9876543210', position:'UI/UX Designer', dept:'Design', exp:'3', status:'New', notes:'Duplicate mobile - same as Priya', date:'2025-03-14' },
+    { id: uid(), fname:'Amit', lname:'Singh', email:'amit.singh@company.com', mobile:'7654321098', position:'DevOps Engineer', dept:'Engineering', exp:'6', status:'Offer', notes:'', date:'2025-03-15' },
+    { id: uid(), fname:'Kavya', lname:'Reddy', email:'kavya.r@gmail.com', mobile:'9123456780', position:'Data Analyst', dept:'Product', exp:'2', status:'New', notes:'', date:'2025-03-16' },
+  ];
+  save();
+}
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).substr(2,6); }
+function save() {
+  localStorage.setItem('ats_candidates', JSON.stringify(candidates));
+  computeDuplicates();
+  updateStats();
+  updateNavBadge();
+}
+
+function computeDuplicates() {
+  const phoneCounts = {};
+  candidates.forEach(c => {
+    const m = normalizePhone(c.mobile);
+    if (m) phoneCounts[m] = (phoneCounts[m] || 0) + 1;
+  });
+  duplicatePhones = new Set(Object.entries(phoneCounts).filter(([,v]) => v > 1).map(([k]) => k));
+}
+
+function normalizePhone(num) {
+  if (!num) return '';
+  return num.replace(/\D/g, '').replace(/^91/, '').replace(/^0/, '');
+}
+
+function isDuplicate(mobile) {
+  return duplicatePhones.has(normalizePhone(mobile));
+}
+
+// ─── Navigation ───────────────────────────────────────────────────────────────
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  // Highlight correct nav item
+  const items = document.querySelectorAll('.nav-item');
+  const map = { dashboard: 0, candidates: 1, jobs: 2, duplicates: 3 };
+  if (map[page] !== undefined) items[map[page]].classList.add('active');
+
+  if (page === 'candidates') renderCandidates();
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'duplicates') renderDuplicates();
+}
+
+// ─── Stats ─────────────────────────────────────────────────────────────────
+function updateStats() {
+  const total = candidates.length;
+  const active = candidates.filter(c => ['New','Screening','Interview'].includes(c.status)).length;
+  const offers = candidates.filter(c => c.status === 'Offer').length;
+  const dups = candidates.filter(c => isDuplicate(c.mobile)).length;
+
+  ['stat-total','stat-active','stat-offers','stat-dups'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = [total, active, offers, dups][i];
+  });
+
+  // Pipeline
+  ['New','Screening','Interview','Offer','Rejected'].forEach((s, i) => {
+    const id = ['p-new','p-screening','p-interview','p-offer','p-rejected'][i];
+    const el = document.getElementById(id);
+    if (el) el.textContent = candidates.filter(c => c.status === s).length;
+  });
+}
+
+function updateNavBadge() {
+  const count = document.getElementById('nav-count');
+  if (count) count.textContent = candidates.length;
+  const dn = document.getElementById('dup-nav-count');
+  if (dn) {
+    const dupCount = candidates.filter(c => isDuplicate(c.mobile)).length;
+    if (dupCount > 0) { dn.textContent = dupCount; dn.style.display = ''; }
+    else { dn.style.display = 'none'; }
+  }
+}
+
+// ─── Dashboard ─────────────────────────────────────────────────────────────
+function renderDashboard() {
+  updateStats();
+  const tbody = document.getElementById('dashboard-table-body');
+  const recent = [...candidates].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 5);
+  if (!recent.length) {
+    tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><p>No candidates yet. Add your first candidate!</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = recent.map(c => {
+    const dup = isDuplicate(c.mobile);
+    return `<tr class="${dup ? 'dup-row' : ''}">
+      <td><div class="candidate-cell">
+        <div class="avatar" style="background:${avatarBg(c.fname)};color:${avatarFg(c.fname)}">${c.fname[0]}${c.lname[0]}</div>
+        <div><div class="candidate-name">${esc(c.fname)} ${esc(c.lname)}</div><div class="candidate-email">${esc(c.email)}</div></div>
+      </div></td>
+      <td class="mobile-cell">${esc(c.mobile)}${dup ? '<span class="duplicate-tag">⚠ DUP</span>' : ''}</td>
+      <td>${esc(c.position)}</td>
+      <td><span class="badge badge-${c.status.toLowerCase()}">${c.status}</span></td>
+      <td style="color:var(--muted);font-size:12px">${formatDate(c.date)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── Candidates Table ────────────────────────────────────────────────────────
+function renderCandidates() {
+  const q = (document.getElementById('search-input')?.value || '').toLowerCase();
+  const statusF = document.getElementById('status-filter')?.value || '';
+  const dupF = document.getElementById('dup-filter')?.value || '';
+
+  let filtered = candidates.filter(c => {
+    const matchQ = !q || `${c.fname} ${c.lname} ${c.email} ${c.mobile}`.toLowerCase().includes(q);
+    const matchS = !statusF || c.status === statusF;
+    const matchD = !dupF || isDuplicate(c.mobile);
+    return matchQ && matchS && matchD;
+  });
+
+  const rc = document.getElementById('result-count');
+  if (rc) rc.textContent = `${filtered.length} result${filtered.length !== 1 ? 's' : ''}`;
+  const sub = document.getElementById('candidates-sub');
+  if (sub) sub.textContent = `${candidates.length} total candidate${candidates.length !== 1 ? 's' : ''} in your pipeline`;
+
+  const tbody = document.getElementById('candidates-table-body');
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><p>No candidates match your filters.</p></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(c => {
+    const dup = isDuplicate(c.mobile);
+    return `<tr class="${dup ? 'dup-row' : ''}">
+      <td><div class="candidate-cell">
+        <div class="avatar" style="background:${avatarBg(c.fname)};color:${avatarFg(c.fname)}">${c.fname[0]}${c.lname[0]}</div>
+        <div><div class="candidate-name">${esc(c.fname)} ${esc(c.lname)}</div><div class="candidate-email">${esc(c.email)}</div></div>
+      </div></td>
+      <td class="mobile-cell">${esc(c.mobile)}${dup ? '<span class="duplicate-tag">⚠ DUP</span>' : ''}</td>
+      <td>${esc(c.position)}</td>
+      <td style="color:var(--muted)">${c.exp ? c.exp + ' yr' : '—'}</td>
+      <td><span class="badge badge-${c.status.toLowerCase()}">${c.status}</span></td>
+      <td style="color:var(--muted);font-size:12px">${formatDate(c.date)}</td>
+      <td><div class="action-btns">
+        <button class="btn btn-ghost btn-sm" onclick="openEditModal('${c.id}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCandidate('${c.id}')">Delete</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── Duplicates Page ──────────────────────────────────────────────────────────
+function renderDuplicates() {
+  const dups = candidates.filter(c => isDuplicate(c.mobile));
+  const tbody = document.getElementById('duplicates-table-body');
+  const label = document.getElementById('dup-count-label');
+  if (label) label.textContent = dups.length ? `${dups.length} duplicate record${dups.length !== 1 ? 's' : ''} found` : 'No duplicates';
+
+  if (!dups.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">
+      <svg width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+      <p>No duplicates found. Great job keeping your data clean!</p>
+    </div></td></tr>`;
+    return;
+  }
+
+  // Group by phone
+  const groups = {};
+  dups.forEach(c => {
+    const k = normalizePhone(c.mobile);
+    if (!groups[k]) groups[k] = [];
+    groups[k].push(c);
+  });
+
+  let html = '';
+  Object.entries(groups).forEach(([phone, group]) => {
+    html += `<tr><td colspan="6" style="padding:10px 16px 4px;background:rgba(247,79,106,0.05);">
+      <span style="font-size:11px;font-weight:700;color:var(--danger);letter-spacing:1px;text-transform:uppercase;">📱 Mobile: ${group[0].mobile} — ${group.length} records</span>
+    </td></tr>`;
+    group.forEach(c => {
+      html += `<tr class="dup-row">
+        <td><div class="candidate-cell">
+          <div class="avatar" style="background:${avatarBg(c.fname)};color:${avatarFg(c.fname)}">${c.fname[0]}${c.lname[0]}</div>
+          <div><div class="candidate-name">${esc(c.fname)} ${esc(c.lname)}</div><div class="candidate-email">${esc(c.email)}</div></div>
+        </div></td>
+        <td class="mobile-cell">${esc(c.mobile)}<span class="duplicate-tag">⚠ DUP</span></td>
+        <td>${esc(c.position)}</td>
+        <td><span class="badge badge-${c.status.toLowerCase()}">${c.status}</span></td>
+        <td style="color:var(--muted);font-size:12px">${formatDate(c.date)}</td>
+        <td><div class="action-btns">
+          <button class="btn btn-ghost btn-sm" onclick="openEditModal('${c.id}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteCandidate('${c.id}')">Delete</button>
+        </div></td>
+      </tr>`;
+    });
+  });
+  tbody.innerHTML = html;
+}
+
+// ─── Modal ───────────────────────────────────────────────────────────────────
+function openAddModal() {
+  editingId = null;
+  clearForm();
+  document.getElementById('modal-title').textContent = 'Add New Candidate';
+  document.getElementById('save-btn').innerHTML = `<svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Save Candidate`;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function openEditModal(id) {
+  const c = candidates.find(x => x.id === id);
+  if (!c) return;
+  editingId = id;
+  clearForm();
+  document.getElementById('f-fname').value = c.fname;
+  document.getElementById('f-lname').value = c.lname;
+  document.getElementById('f-email').value = c.email;
+  document.getElementById('f-mobile').value = c.mobile;
+  document.getElementById('f-exp').value = c.exp || '';
+  document.getElementById('f-position').value = c.position;
+  document.getElementById('f-dept').value = c.dept || '';
+  document.getElementById('f-status').value = c.status;
+  document.getElementById('f-notes').value = c.notes || '';
+  document.getElementById('modal-title').textContent = 'Edit Candidate';
+  document.getElementById('save-btn').innerHTML = `<svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Update Candidate`;
+  document.getElementById('modal-overlay').classList.add('open');
+  checkDuplicate();
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  editingId = null;
+  clearForm();
+}
+
+function clearForm() {
+  ['f-fname','f-lname','f-email','f-mobile','f-exp','f-position','f-notes'].forEach(id => {
+    document.getElementById(id).value = '';
+    document.getElementById(id).className = document.getElementById(id).className.replace(/\b(error|success)\b/g,'').trim();
+  });
+  document.getElementById('f-dept').value = '';
+  document.getElementById('f-status').value = 'New';
+  ['msg-fname','msg-lname','msg-email','msg-mobile','msg-exp','msg-position'].forEach(id => {
+    document.getElementById(id).innerHTML = '';
+    document.getElementById(id).className = 'field-msg';
+  });
+  document.getElementById('dup-warning').classList.remove('show');
+  document.getElementById('dup-warning-list').innerHTML = '';
+}
+
+// ─── Duplicate Check (live) ──────────────────────────────────────────────────
+function checkDuplicate() {
+  const mobile = document.getElementById('f-mobile').value.trim();
+  const msgEl = document.getElementById('msg-mobile');
+  const warnEl = document.getElementById('dup-warning');
+  const warnList = document.getElementById('dup-warning-list');
+
+  if (!mobile) {
+    msgEl.innerHTML = ''; msgEl.className = 'field-msg';
+    document.getElementById('f-mobile').className = document.getElementById('f-mobile').className.replace(/\b(error|success)\b/g,'').trim();
+    warnEl.classList.remove('show');
+    return;
+  }
+
+  // Validate format
+  const digits = mobile.replace(/\D/g,'');
+  if (digits.length < 10) {
+    msgEl.innerHTML = '⚠ Enter at least 10 digits';
+    msgEl.className = 'field-msg warning-msg';
+    document.getElementById('f-mobile').classList.remove('success');
+    warnEl.classList.remove('show');
+    return;
+  }
+
+  // Find duplicates (exclude self on edit)
+  const norm = normalizePhone(mobile);
+  const dupsFound = candidates.filter(c => normalizePhone(c.mobile) === norm && c.id !== editingId);
+
+  if (dupsFound.length > 0) {
+    // Show inline error
+    msgEl.innerHTML = `⛔ Duplicate! This number is already registered`;
+    msgEl.className = 'field-msg error-msg';
+    document.getElementById('f-mobile').classList.add('error');
+    document.getElementById('f-mobile').classList.remove('success');
+
+    // Show warning banner
+    warnList.innerHTML = dupsFound.map(c =>
+      `<li><strong>${esc(c.fname)} ${esc(c.lname)}</strong> &mdash; ${esc(c.position)} &mdash; <span class="badge badge-${c.status.toLowerCase()}" style="font-size:11px;padding:2px 7px">${c.status}</span></li>`
+    ).join('');
+    warnEl.classList.add('show');
+  } else {
+    msgEl.innerHTML = `✓ Mobile number is unique`;
+    msgEl.className = 'field-msg success-msg';
+    document.getElementById('f-mobile').classList.remove('error');
+    document.getElementById('f-mobile').classList.add('success');
+    warnEl.classList.remove('show');
+  }
+}
+
+// ─── Field validation ────────────────────────────────────────────────────────
+function validateField(field) {
+  const map = { fname:'f-fname', lname:'f-lname', email:'f-email', position:'f-position' };
+  const id = map[field];
+  const val = document.getElementById(id).value.trim();
+  const msgEl = document.getElementById('msg-' + field);
+
+  if (!val) {
+    msgEl.innerHTML = '⚠ This field is required';
+    msgEl.className = 'field-msg warning-msg';
+    document.getElementById(id).classList.add('error');
+    document.getElementById(id).classList.remove('success');
+    return false;
+  }
+  if (field === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+    msgEl.innerHTML = '⚠ Enter a valid email address';
+    msgEl.className = 'field-msg warning-msg';
+    document.getElementById(id).classList.add('error');
+    document.getElementById(id).classList.remove('success');
+    return false;
+  }
+  msgEl.innerHTML = '';
+  msgEl.className = 'field-msg';
+  document.getElementById(id).classList.remove('error');
+  document.getElementById(id).classList.add('success');
+  return true;
+}
+
+// ─── Save ─────────────────────────────────────────────────────────────────────
+function saveCandidate() {
+  const fname = document.getElementById('f-fname').value.trim();
+  const lname = document.getElementById('f-lname').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const mobile = document.getElementById('f-mobile').value.trim();
+  const position = document.getElementById('f-position').value.trim();
+
+  let valid = true;
+  if (!validateField('fname')) valid = false;
+  if (!validateField('lname')) valid = false;
+  if (!validateField('email')) valid = false;
+  if (!validateField('position')) valid = false;
+
+  if (!mobile) {
+    document.getElementById('msg-mobile').innerHTML = '⚠ Mobile number is required';
+    document.getElementById('msg-mobile').className = 'field-msg error-msg';
+    valid = false;
+  }
+
+  if (!valid) {
+    showToast('Please fix the errors before saving.', 'error');
+    return;
+  }
+
+  const norm = normalizePhone(mobile);
+  const dupsFound = candidates.filter(c => normalizePhone(c.mobile) === norm && c.id !== editingId);
+
+  if (dupsFound.length > 0) {
+    // Allow save with warning
+    showToast(`⚠ Saved with duplicate mobile! ${dupsFound.length} existing record(s) share this number.`, 'warning');
+  }
+
+  const record = {
+    id: editingId || uid(),
+    fname, lname, email, mobile,
+    exp: document.getElementById('f-exp').value.trim(),
+    position,
+    dept: document.getElementById('f-dept').value,
+    status: document.getElementById('f-status').value,
+    notes: document.getElementById('f-notes').value.trim(),
+    date: editingId ? candidates.find(c=>c.id===editingId).date : new Date().toISOString().split('T')[0]
+  };
+
+  if (editingId) {
+    const idx = candidates.findIndex(c => c.id === editingId);
+    candidates[idx] = record;
+    showToast('Candidate updated successfully!', 'success');
+  } else {
+    candidates.push(record);
+    showToast('Candidate added successfully!', 'success');
+  }
+
+  save();
+  closeModal();
+  renderCandidates();
+  renderDashboard();
+}
+
+// ─── Delete ───────────────────────────────────────────────────────────────────
+function deleteCandidate(id) {
+  if (!confirm('Are you sure you want to delete this candidate?')) return;
+  candidates = candidates.filter(c => c.id !== id);
+  save();
+  renderCandidates();
+  renderDashboard();
+  renderDuplicates();
+  showToast('Candidate deleted.', 'error');
+}
+
+// ─── Toast ────────────────────────────────────────────────────────────────────
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  const icon = { success: '✓', error: '✕', warning: '⚠', info: 'ℹ' }[type] || 'ℹ';
+  toast.innerHTML = `<span style="font-size:16px">${icon}</span><span>${msg}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; toast.style.transition = 'all 0.3s'; setTimeout(() => toast.remove(), 300); }, 3000);
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function formatDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d);
+  return dt.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+}
+
+const AVATAR_COLORS = [
+  ['rgba(79,142,247,0.2)','#4f8ef7'],
+  ['rgba(124,58,237,0.2)','#a78bfa'],
+  ['rgba(16,217,126,0.2)','#10d97e'],
+  ['rgba(247,164,79,0.2)','#f7a44f'],
+  ['rgba(247,79,106,0.2)','#f74f6a'],
+  ['rgba(34,211,238,0.2)','#22d3ee'],
+];
+function avatarBg(name) { return AVATAR_COLORS[name.charCodeAt(0) % AVATAR_COLORS.length][0]; }
+function avatarFg(name) { return AVATAR_COLORS[name.charCodeAt(0) % AVATAR_COLORS.length][1]; }
+
+// Close modal on overlay click
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+computeDuplicates();
+updateStats();
+updateNavBadge();
+renderDashboard();
+</script>
+</body>
+</html>
